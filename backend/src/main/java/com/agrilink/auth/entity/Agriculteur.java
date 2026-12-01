@@ -46,8 +46,8 @@ public class Agriculteur extends Personne {
     @Column(name = "longitude", precision = 10, scale = 7)
     private BigDecimal longitude;
 
-    @Column(name = "precision_localisation", precision = 10, scale = 2)
-    private BigDecimal precisionLocalisation;
+    @Column(name = "precision_localisation", length = 50)
+    private String precisionLocalisation;
 
     public Agriculteur() {
     }
@@ -126,11 +126,11 @@ public class Agriculteur extends Personne {
         this.longitude = longitude;
     }
 
-    public BigDecimal getPrecisionLocalisation() {
+    public String getPrecisionLocalisation() {
         return precisionLocalisation;
     }
 
-    public void setPrecisionLocalisation(BigDecimal precisionLocalisation) {
+    public void setPrecisionLocalisation(String precisionLocalisation) {
         this.precisionLocalisation = precisionLocalisation;
     }
 }
