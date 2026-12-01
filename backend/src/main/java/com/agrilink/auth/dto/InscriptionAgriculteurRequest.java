@@ -6,32 +6,32 @@ import com.agrilink.auth.enums.ModeLocalisation;
 
 public class InscriptionAgriculteurRequest {
 
-    // Informations personnelles
-    private String nom;
-    private String prenom;
-    private String email;
-    private String motDePasse;
-    private String telephone;
+	// Informations personnelles
+	private String nom;
+	private String prenom;
+	private String email;
+	private String motDePasse;
+	private String telephone;
 
-    // Informations sur l'exploitation
-    private String nomExploitation;
-    private BigDecimal superficie;
+	// Informations sur l'exploitation
+	private String nomExploitation;
+	private BigDecimal superficie;
 
-    // Localisation
-    private ModeLocalisation modeLocalisation;
-    private String region;
-    private String province;
-    private String commune;
-    private String douar;
+	// Localisation
+	private ModeLocalisation modeLocalisation;
+	private String region;
+	private String province;
+	private String commune;
+	private String douar;
 
-    private BigDecimal latitude;
-    private BigDecimal longitude;
-    private BigDecimal precisionLocalisation;
+	private BigDecimal latitude;
+	private BigDecimal longitude;
+	private String precisionLocalisation;
 
-    public InscriptionAgriculteurRequest() {
-    }
-    
-    // Générer les getters et setters avec STS
+	public InscriptionAgriculteurRequest() {
+	}
+
+	// Générer les getters et setters avec STS
 
 	public String getNom() {
 		return nom;
@@ -145,13 +145,12 @@ public class InscriptionAgriculteurRequest {
 		this.longitude = longitude;
 	}
 
-	public BigDecimal getPrecisionLocalisation() {
+	public String getPrecisionLocalisation() {
 		return precisionLocalisation;
 	}
 
-	public void setPrecisionLocalisation(BigDecimal precisionLocalisation) {
+	public void setPrecisionLocalisation(String precisionLocalisation) {
 		this.precisionLocalisation = precisionLocalisation;
 	}
 
-    
 }

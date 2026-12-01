@@ -16,57 +16,40 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
+	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+	}
 
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	@Bean
+	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http
-            .csrf(csrf -> csrf.disable())
+		http.csrf(csrf -> csrf.disable())
 
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-            .authorizeHttpRequests(auth -> auth
+				.authorizeHttpRequests(auth -> auth
 
-                // Inscription agriculteur publique
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/auth/inscription/agriculteur"
-                ).permitAll()
+						// Inscription agriculteur publique
+						.requestMatchers(HttpMethod.POST, "/api/auth/inscription/agriculteur").permitAll()
 
-                // Connexion publique
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/auth/connexion"
-                ).permitAll()
+						// Connexion publique
+						.requestMatchers(HttpMethod.POST, "/api/auth/connexion").permitAll()
 
-                // Inscription expert publique
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/auth/inscription/expert"
-                ).permitAll()
+						// Inscription expert publique
+						.requestMatchers(HttpMethod.POST, "/api/auth/inscription/expert").permitAll()
 
-                // Routes réservées à l'administrateur
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+						// Routes réservées à l'administrateur
+						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                // Toutes les autres routes nécessitent une authentification
-                .anyRequest().authenticated()
-            )
+						// Toutes les autres routes nécessitent une authentification
+						.anyRequest().authenticated())
 
-            .formLogin(form -> form.disable())
-            .httpBasic(basic -> basic.disable())
+				.formLogin(form -> form.disable()).httpBasic(basic -> basic.disable())
 
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            );
+				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
-        return http.build();
-    }
+		return http.build();
+	}
 }
