@@ -40,6 +40,7 @@ public class AuthController {
 
 		return ResponseEntity.ok(response);
 	}
+
 	// Inscription d'un expert agricole
 	@PostMapping("/inscription/expert")
 	public ResponseEntity<String> inscrireExpert(@RequestBody InscriptionExpertRequest request) {

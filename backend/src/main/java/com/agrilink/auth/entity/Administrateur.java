@@ -10,8 +10,8 @@ import jakarta.persistence.PrimaryKeyJoinColumn;
 @PrimaryKeyJoinColumn(name = "id_utilisateur")
 public class Administrateur extends Personne {
 
-    public Administrateur() {
-        super();
-    }
+	public Administrateur() {
+		super();
+	}
 
 }
