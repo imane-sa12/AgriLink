@@ -26,7 +26,7 @@ public class InscriptionAgriculteurRequest {
 
     private BigDecimal latitude;
     private BigDecimal longitude;
-    private BigDecimal precisionLocalisation;
+    private String precisionLocalisation;
 
     public InscriptionAgriculteurRequest() {
     }
@@ -145,13 +145,12 @@ public class InscriptionAgriculteurRequest {
 		this.longitude = longitude;
 	}
 
-	public BigDecimal getPrecisionLocalisation() {
-		return precisionLocalisation;
+	public String getPrecisionLocalisation() {
+	    return precisionLocalisation;
 	}
 
-	public void setPrecisionLocalisation(BigDecimal precisionLocalisation) {
-		this.precisionLocalisation = precisionLocalisation;
+	public void setPrecisionLocalisation(String precisionLocalisation) {
+	    this.precisionLocalisation = precisionLocalisation;
 	}
-
     
 }

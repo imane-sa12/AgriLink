@@ -1,9 +1,8 @@
-
 package com.agrilink.auth.enums;
 
 public enum ModeLocalisation {
     GPS,
     CARTE,
     RECHERCHE,
-    MANUEL
+    SAISIE_MANUELLE
 }
