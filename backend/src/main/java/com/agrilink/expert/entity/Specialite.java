@@ -10,8 +10,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
@@ -46,18 +44,16 @@ public class Specialite {
     private String description;
 
     /*
-     * Relation plusieurs-à-plusieurs entre ExpertAgricole et Specialite.
+     * Côté inverse de la relation plusieurs-à-plusieurs.
+     *
+     * La relation est définie dans ExpertAgricole
+     * à travers l'attribut "specialites".
      *
      * La table intermédiaire EXPERT_SPECIALITE contient :
-     * - id_specialite
      * - id_utilisateur
+     * - id_specialite
      */
-    @ManyToMany
-    @JoinTable(
-        name = "EXPERT_SPECIALITE",
-        joinColumns = @JoinColumn(name = "id_specialite"),
-        inverseJoinColumns = @JoinColumn(name = "id_utilisateur")
-    )
+    @ManyToMany(mappedBy = "specialites")
     private Set<ExpertAgricole> experts = new HashSet<>();
 
     // Constructeur vide nécessaire à JPA.
