@@ -1,13 +1,21 @@
 package com.agrilink.auth.repository;
 
-import java.util.List;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import com.agrilink.auth.entity.ExpertAgricole;
 import com.agrilink.auth.enums.StatutValidation;
+import com.agrilink.expert.entity.Specialite;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ExpertAgricoleRepository extends JpaRepository<ExpertAgricole, Long> {
+import java.util.List;
 
-	List<ExpertAgricole> findByStatutValidation(StatutValidation statutValidation);
+public interface ExpertAgricoleRepository
+        extends JpaRepository<ExpertAgricole, Long> {
+
+    List<ExpertAgricole> findByStatutValidation(
+            StatutValidation statutValidation
+    );
+
+    List<ExpertAgricole>
+    findBySpecialitesContainingAndDisponibleTrue(
+            Specialite specialite
+    );
 }

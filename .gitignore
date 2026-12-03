@@ -1,1 +1,4 @@
 /backend.zip
+application-local.properties
+.env
+src/bin/
