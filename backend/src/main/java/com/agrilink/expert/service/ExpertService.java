@@ -47,13 +47,20 @@ public class ExpertService {
         return new ExpertProfileResponse(expert);
     }
 
+    @Transactional
     public ExpertProfileResponse modifierMonProfil(
             String email,
             UpdateExpertProfileRequest request) {
 
         ExpertAgricole expert = trouverExpertConnecte(email);
 
-        expert.setBio(request.getBio());
+        if (request.getBio() != null) {
+            expert.setBio(request.getBio());
+        }
+
+        if (request.getDisponible() != null) {
+            expert.setDisponible(request.getDisponible());
+        }
 
         expertAgricoleRepository.save(expert);
 
