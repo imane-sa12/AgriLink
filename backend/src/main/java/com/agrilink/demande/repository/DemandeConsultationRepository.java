@@ -4,32 +4,31 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import jakarta.persistence.LockModeType;
 
 import com.agrilink.demande.entity.DemandeConsultation;
 import com.agrilink.demande.enums.StatutDemande;
 
-public interface DemandeConsultationRepository
-        extends JpaRepository<DemandeConsultation, Long> {
+public interface DemandeConsultationRepository extends JpaRepository<DemandeConsultation, Long> {
 
-    List<DemandeConsultation>
-    findByAgriculteurIdUtilisateurOrderByDateCreationDesc(Long idAgriculteur);
+	// Liste des demandes d'un agriculteur.
+	List<DemandeConsultation> findByAgriculteurIdUtilisateurOrderByDateCreationDesc(Long idAgriculteur);
 
-    List<DemandeConsultation>
-    findByStatutOrderByDateCreationDesc(StatutDemande statut);
+	// Vérifier qu'une demande appartient à un agriculteur.
+	Optional<DemandeConsultation> findByIdDemandeAndAgriculteurIdUtilisateur(Long idDemande, Long idAgriculteur);
 
-    List<DemandeConsultation>
-    findAllByOrderByDateCreationDesc();
+	// Rechercher les demandes par statut.
+	List<DemandeConsultation> findByStatutOrderByDateCreationDesc(StatutDemande statut);
 
-    boolean existsBySpecialiteIdSpecialite(Long idSpecialite);
+	// Liste générale.
+	List<DemandeConsultation> findAllByOrderByDateCreationDesc();
 
-    // Verrouille la demande pendant un changement de statut
-    // pour éviter deux modifications simultanées.
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT d FROM DemandeConsultation d WHERE d.idDemande = :id")
-    Optional<DemandeConsultation> findByIdForUpdate(@Param("id") Long id);
+	boolean existsBySpecialiteIdSpecialite(Long idSpecialite);
+
+	// Verrouillage lors d'un changement de statut.
+	@Query(value = "SELECT * FROM demande_consultation WHERE id_demande = :id FOR UPDATE", nativeQuery = true)
+	Optional<DemandeConsultation> findByIdForUpdate(@Param("id") Long id);
+
+	Optional<DemandeConsultation> findByIdDemandeAndAgriculteurEmail(Long idDemande, String email);
 }

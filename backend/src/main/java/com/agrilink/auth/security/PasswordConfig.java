@@ -9,13 +9,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 // ce classe contient une configuration 
 public class PasswordConfig {
 
-    @Bean
-    // demande à Spring de créer et gérer cet objet
-    // BCrypt est un encodage avec hachage
-     PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+	@Bean
+	// demande à Spring de créer et gérer cet objet
+	// BCrypt est un encodage avec hachage
+	PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
 
 }
 
-/*Spring  crée automatiquement un objet PasswordEncoder utilisant BCrypt pour sécuriser les mots de passe*/
+/*
+ * Spring crée automatiquement un objet PasswordEncoder utilisant BCrypt pour
+ * sécuriser les mots de passe
+ */

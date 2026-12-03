@@ -13,52 +13,51 @@ import com.agrilink.auth.repository.PersonneRepository;
 @Configuration
 public class AdminInitializer {
 
-    @Value("${app.admin.email}")
-    private String email;
+	@Value("${app.admin.email}")
+	private String email;
 
-    @Value("${app.admin.password}")
-    private String motDePasse;
+	@Value("${app.admin.password}")
+	private String motDePasse;
 
-    @Value("${app.admin.nom}")
-    private String nom;
+	@Value("${app.admin.nom}")
+	private String nom;
 
-    @Value("${app.admin.prenom}")
-    private String prenom;
+	@Value("${app.admin.prenom}")
+	private String prenom;
 
-    @Value("${app.admin.telephone}")
-    private String telephone;
+	@Value("${app.admin.telephone}")
+	private String telephone;
 
-    @Bean
-    CommandLineRunner initialiserAdministrateur(
-            PersonneRepository personneRepository,
-            PasswordEncoder passwordEncoder) {
+	@Bean
+	CommandLineRunner initialiserAdministrateur(PersonneRepository personneRepository,
+			PasswordEncoder passwordEncoder) {
 
-        return args -> {
+		return args -> {
 
-            // Vérifier si l'administrateur existe déjà.
-            if (personneRepository.existsByEmail(email.trim().toLowerCase())) {
-                System.out.println("Le compte administrateur existe déjà.");
-                return;
-            }
+			// Vérifier si l'administrateur existe déjà.
+			if (personneRepository.existsByEmail(email.trim().toLowerCase())) {
+				System.out.println("Le compte administrateur existe déjà.");
+				return;
+			}
 
-            // Créer le compte administrateur.
-            Administrateur admin = new Administrateur();
+			// Créer le compte administrateur.
+			Administrateur admin = new Administrateur();
 
-            admin.setNom(nom);
-            admin.setPrenom(prenom);
-            admin.setEmail(email.trim().toLowerCase());
-            admin.setTelephone(telephone);
+			admin.setNom(nom);
+			admin.setPrenom(prenom);
+			admin.setEmail(email.trim().toLowerCase());
+			admin.setTelephone(telephone);
 
-            // Chiffrer le mot de passe.
-            admin.setMotDePasse(passwordEncoder.encode(motDePasse));
+			// Chiffrer le mot de passe.
+			admin.setMotDePasse(passwordEncoder.encode(motDePasse));
 
-            // Activer le compte administrateur.
-            admin.setStatutCompte(StatutCompte.ACTIF);
+			// Activer le compte administrateur.
+			admin.setStatutCompte(StatutCompte.ACTIF);
 
-            // Enregistrer l'administrateur.
-            personneRepository.save(admin);
+			// Enregistrer l'administrateur.
+			personneRepository.save(admin);
 
-            System.out.println("Compte administrateur créé avec succès.");
-        };
-    }
+			System.out.println("Compte administrateur créé avec succès.");
+		};
+	}
 }
