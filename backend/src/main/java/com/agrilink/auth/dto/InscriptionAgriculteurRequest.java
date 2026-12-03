@@ -3,6 +3,7 @@ package com.agrilink.auth.dto;
 import java.math.BigDecimal;
 
 import com.agrilink.auth.enums.ModeLocalisation;
+import com.fasterxml.jackson.annotation.JsonAlias;
 
 public class InscriptionAgriculteurRequest {
 
@@ -18,6 +19,7 @@ public class InscriptionAgriculteurRequest {
 	private BigDecimal superficie;
 
 	// Localisation
+	@JsonAlias("mode_localisation")
 	private ModeLocalisation modeLocalisation;
 	private String region;
 	private String province;
