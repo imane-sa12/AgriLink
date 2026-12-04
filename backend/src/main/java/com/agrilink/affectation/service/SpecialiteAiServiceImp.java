@@ -1,27 +1,35 @@
 package com.agrilink.affectation.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.agrilink.affectation.dto.AiSpecialiteResponse;
-import com.agrilink.demande.entity.DemandeConsultation;
-import com.agrilink.expert.entity.Specialite;
-import com.agrilink.expert.repository.SpecialiteRepository;
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.util.List;
-import java.util.Map;
+import com.agrilink.affectation.dto.AiSpecialiteResponse;
+import com.agrilink.demande.entity.DemandeConsultation;
+import com.agrilink.expert.entity.Specialite;
+import com.agrilink.expert.repository.SpecialiteRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class SpecialiteAiServiceImp implements SpecialiteAiService {
 
     private static final Logger log =
             LoggerFactory.getLogger(SpecialiteAiServiceImp.class);
+
+    // Délais maximum : évite de bloquer la requête si Gemini ne répond pas
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration READ_TIMEOUT = Duration.ofSeconds(20);
 
     private final RestClient restClient;
     private final SpecialiteRepository specialiteRepository;
@@ -34,7 +42,16 @@ public class SpecialiteAiServiceImp implements SpecialiteAiService {
             @Value("${gemini.api.url}") String apiUrl,
             @Value("${gemini.api.key:}") String apiKey
     ) {
+        HttpClient httpClient = HttpClient.newBuilder()
+                .connectTimeout(CONNECT_TIMEOUT)
+                .build();
+
+        JdkClientHttpRequestFactory requestFactory =
+                new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(READ_TIMEOUT);
+
         this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
                 .baseUrl(apiUrl)
                 .defaultHeader("x-goog-api-key", apiKey)
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
@@ -88,7 +105,7 @@ public class SpecialiteAiServiceImp implements SpecialiteAiService {
                     .retrieve()
                     .body(new ParameterizedTypeReference<>() {});
 
-            String responseText = extraireTexte(response);
+            String responseText = nettoyerJson(extraireTexte(response));
             if (responseText == null || responseText.isBlank()) {
                 log.warn("Gemini a retourné une réponse vide.");
                 return null;
@@ -113,6 +130,7 @@ public class SpecialiteAiServiceImp implements SpecialiteAiService {
             return resultat;
 
         } catch (RestClientException e) {
+            // Inclut les erreurs HTTP (404, 429...) et les timeouts
             log.error("Erreur lors de l'appel à Gemini API : {}", e.getMessage());
             return null;
         } catch (Exception e) {
@@ -160,7 +178,9 @@ public class SpecialiteAiServiceImp implements SpecialiteAiService {
         );
     }
 
-    @SuppressWarnings("unchecked")
+    // Récupère le texte de la réponse Gemini.
+    // Ignore les parties "thought" (raisonnement) que certains modèles renvoient
+    // et concatène les parties texte restantes.
     private String extraireTexte(Map<String, Object> response) {
         if (response == null) {
             return null;
@@ -187,12 +207,34 @@ public class SpecialiteAiServiceImp implements SpecialiteAiService {
             return null;
         }
 
-        Object firstPart = parts.get(0);
-        if (!(firstPart instanceof Map<?, ?> part)) {
+        StringBuilder texte = new StringBuilder();
+        for (Object partObject : parts) {
+            if (!(partObject instanceof Map<?, ?> part)) {
+                continue;
+            }
+            if (Boolean.TRUE.equals(part.get("thought"))) {
+                continue;
+            }
+            if (part.get("text") instanceof String value) {
+                texte.append(value);
+            }
+        }
+
+        return texte.isEmpty() ? null : texte.toString();
+    }
+
+    // Retire d'éventuelles balises ```json ... ``` autour du JSON
+    private String nettoyerJson(String texte) {
+        if (texte == null) {
             return null;
         }
 
-        Object text = part.get("text");
-        return text instanceof String value ? value : null;
+        String resultat = texte.trim();
+        if (resultat.startsWith("```")) {
+            resultat = resultat.replaceFirst("^```(?:json)?\\s*", "")
+                    .replaceFirst("\\s*```$", "")
+                    .trim();
+        }
+        return resultat;
     }
 }
